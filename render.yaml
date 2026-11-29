@@ -3,9 +3,11 @@ services:
     name: pulselattice
     runtime: node
     buildCommand: npm ci && npm run build
-    startCommand: npm run dev
-    healthCheckPath: /
+    startCommand: node --env-file-if-exists=.env dist/server.js
+    healthCheckPath: /health
     envVars:
+      - key: CORS_ORIGIN
+        sync: false
       - key: QORECHAIN_REST
         sync: false
       - key: QORECHAIN_MNEMONIC

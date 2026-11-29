@@ -5,3 +5,6 @@ node_modules/
 *.log
 .DS_Store
 dist/
+public/app.js
+public/config.js
+public/index.html

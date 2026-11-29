@@ -11,7 +11,8 @@
     "demo:attack": "tsx src/attack/stolenKey.ts",
     "deploy:vault": "node --env-file-if-exists=.env --import=tsx scripts/deployVault.ts",
     "dev": "node --env-file-if-exists=.env --import=tsx src/server.ts",
-    "build": "tsc -p tsconfig.build.json"
+    "build:frontend": "node scripts/buildFrontend.mjs",
+    "build": "tsc -p tsconfig.build.json && npm run build:frontend"
   },
   "dependencies": {
     "@qorechain/evm": "^0.14.0",

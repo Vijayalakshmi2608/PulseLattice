@@ -140,6 +140,37 @@ Real Diana explorer receipts from the Cosmos anchoring flow:
 - **Re-key attestation:** [BFF11779D564B344732964EC3305B86375F43784B3EE821049219D1D905F8AAE](https://explorer-testnet.qore.host/tx/BFF11779D564B344732964EC3305B86375F43784B3EE821049219D1D905F8AAE)
 - **Boundary rejection:** no transaction by design; the command is stopped before the chain client.
 
+## Production deployment: Vercel + Render
+
+The repository contains a split deployment configuration for the existing application:
+
+- **Vercel:** serves the compiled static dashboard from `public/`. It is not a Vite or Next.js app; `vercel.json` uses `npm ci`, `npm run build:frontend`, and `public` as the output directory.
+- **Render:** runs the persistent Node backend because the command pipeline and SSE telemetry require a long-lived process. `render.yaml` builds with `npm ci && npm run build`, starts `dist/server.js`, and checks `GET /health`.
+
+Deploy the backend first. Create a Render Blueprint from `render.yaml`, then set these values in Render's secure environment settings:
+
+```text
+CORS_ORIGIN=https://YOUR-VERCEL-DOMAIN
+QORECHAIN_REST=https://api-testnet.qore.host
+QORECHAIN_EVM_RPC=https://evm-testnet.qore.host
+QORECHAIN_EVM_VAULT_ADDRESS=0x7d858925A211286ce464861f9F1fb2E00F23ff2A
+QORECHAIN_AGENT_ADDRESS=0xbDC3238CC54fFaC31766BaddceDF35da946DdD61
+QORECHAIN_PATIENT_ID=SYNTH-001
+```
+
+Only add the QoreChain mnemonic, clinician public key, clinician secret key, and recipient values when the live Cosmos command lane is intentionally enabled. Keep those values in Render secrets; never place them in Vercel variables or the repository. The deployed vault is preserved and must not be redeployed.
+
+After Render provides its actual service URL, deploy the repository to Vercel with the default project root. Set the browser-safe build variable `VITE_API_BASE_URL` to that exact Render URL and redeploy the Vercel project. The frontend build generates `public/config.js` from this value; it never embeds wallet or signing credentials. Then replace `CORS_ORIGIN` in Render with the exact Vercel production origin and redeploy the backend.
+
+Verify the actual URLs supplied by the platforms:
+
+```bash
+curl -fsS https://YOUR-RENDER-SERVICE.onrender.com/health
+curl -fsS https://YOUR-VERCEL-DOMAIN/
+```
+
+The health response identifies the service, Diana chain ID `9800`, preserved vault address, and synthetic-data boundary. Do not treat a local or mock response as proof of a public deployment. No Vercel or Render URL is claimed here until the platform confirms it.
+
 ## AI-native development
 
 See [AI_USAGE.md](AI_USAGE.md) for the implementation notes, validation approach, and explicit boundaries around the commitment verifier and synthetic safety model.

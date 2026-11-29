@@ -20,6 +20,7 @@ const pump = generatePumpKeys();
 const state: PatientState = { glucose: 90, trend: -0.2, insulinOnBoard: 0, lastMeal: 0 };
 const clients = new Set<import('node:http').ServerResponse>();
 const events: unknown[] = [];
+const corsOrigin = process.env.CORS_ORIGIN ?? '*';
 
 function publish(event: unknown) {
   events.push(event);
@@ -28,7 +29,13 @@ function publish(event: unknown) {
 }
 
 function json(res: import('node:http').ServerResponse, data: unknown, status = 200) {
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+  res.writeHead(status, {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': corsOrigin,
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    Vary: 'Origin',
+  });
   res.end(JSON.stringify(data));
 }
 
@@ -68,8 +75,32 @@ async function command(cmd: DosingCommand, units = cmd.units, classicalOnly = fa
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': corsOrigin,
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+        Vary: 'Origin',
+      });
+      return res.end();
+    }
+    if (url.pathname === '/health' && req.method === 'GET') {
+      return json(res, {
+        status: 'ok',
+        service: 'pulselattice-api',
+        chainId: 9800,
+        vaultAddress: process.env.QORECHAIN_EVM_VAULT_ADDRESS ?? '0x7d858925A211286ce464861f9F1fb2E00F23ff2A',
+        syntheticDataOnly: true,
+      });
+    }
     if (url.pathname === '/stream') {
-      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+        'Access-Control-Allow-Origin': corsOrigin,
+        Vary: 'Origin',
+      });
       clients.add(res);
       for (const event of events) res.write(`data: ${JSON.stringify(event)}\n\n`);
       req.on('close', () => clients.delete(res));
@@ -96,7 +127,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       return res.end(await readFile(join(root, 'dashboard/index.html')));
     }
-    const asset = url.pathname === '/app.js' ? 'public/app.ts' : url.pathname === '/dashboard.css' ? 'public/dashboard.css' : url.pathname === '/manus-routes.json' ? 'public/manus-routes.json' : url.pathname.slice(1);
+    const asset = url.pathname === '/app.js' ? 'public/app.js' : url.pathname === '/dashboard.css' ? 'public/dashboard.css' : url.pathname === '/manus-routes.json' ? 'public/manus-routes.json' : url.pathname.slice(1);
     const content = await readFile(join(root, asset));
     const type = extname(asset) === '.css' ? 'text/css' : url.pathname.endsWith('.json') ? 'application/json' : 'text/javascript';
     res.writeHead(200, { 'Content-Type': type });

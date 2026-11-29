@@ -30,6 +30,8 @@ let lastRealTx = '';
 let latestProof: unknown;
 let allEvents: EventRecord[] = [];
 let activeFilter = 'all';
+const apiBase = ((globalThis as typeof globalThis & { __PULSE_API_BASE_URL__?: string }).__PULSE_API_BASE_URL__ ?? '').replace(/\/$/, '');
+const apiUrl = (path: string) => `${apiBase}${path}`;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character] ?? character);
 const y = (glucose: number) => 270 - ((glucose - 40) / 160) * 220;
@@ -72,7 +74,7 @@ function update(record: EventRecord) {
 }
 
 async function getJSON<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetch(apiUrl(url));
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   return response.json() as Promise<T>;
 }
@@ -123,7 +125,7 @@ async function refreshEVMStatus() {
   }
 }
 
-new EventSource('/stream').onmessage = (event) => {
+new EventSource(apiUrl('/stream')).onmessage = (event) => {
   streamState.textContent = 'LIVE';
   streamState.className = 'system-value good';
   update(JSON.parse(event.data) as EventRecord);
@@ -157,7 +159,7 @@ verifyButton.onclick = async () => {
   verifyButton.disabled = true;
   verifyResult.textContent = 'Verifying commitment…';
   try {
-    const result = await fetch('/verify-safety', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(latestProof) }).then((response) => response.json()) as { valid: boolean; reason: string };
+    const result = await fetch(apiUrl('/verify-safety'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(latestProof) }).then((response) => response.json()) as { valid: boolean; reason: string };
     verifyResult.className = `verify-result ${result.valid ? 'ok' : 'bad'}`;
     verifyResult.textContent = result.valid ? 'Physiological veto justified — 0 glucose values exposed' : `Verification failed: ${result.reason}`;
   } catch {
@@ -174,7 +176,7 @@ document.querySelector('#rekey')!.addEventListener('click', async () => {
   button.disabled = true;
   button.innerHTML = '<span class="spin">↻</span> Re-keying…';
   try {
-    const result = await fetch('/rekey', { method: 'POST' }).then((response) => response.json()) as { horizon: number };
+    const result = await fetch(apiUrl('/rekey'), { method: 'POST' }).then((response) => response.json()) as { horizon: number };
     const start = performance.now();
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / 1800);
