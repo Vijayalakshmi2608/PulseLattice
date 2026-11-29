@@ -1,0 +1,25 @@
+# PulseLattice delivery status
+
+- [x] Phase 1 cryptographic boundary: classical-only commands reject at the boundary; only ML-DSA-87-valid commands proceed.
+- [x] Phase 1 deterministic glucose twin: 12 samples at five-minute intervals using `k = 0.35`.
+- [x] Phase 1 physiological veto: every predicted value must remain within 70–180 mg/dL; both decisions receive SHAKE-256 commitments.
+- [x] Phase 1 pipeline and boundary/veto demos.
+- [x] Phase 2 Diana testnet adapter with real SDK integration point and deterministic `[CHAIN-MOCK]` fallback.
+- [x] Phase 2 in-memory ML-KEM re-key path and survival horizon calculation.
+- [x] Phase 2 HTTP endpoints `/state`, `/command`, `/rekey`, `/stream`.
+- [x] Phase 2 dashboard with live command stream, glucose curve, safety band, veto highlight, and animated horizon.
+- [x] Phase 2 horizon CLI demo.
+- [x] Phase 3 honest commitment-and-signed-attestation layer; explicitly not a SNARK.
+- [x] Standalone verifier with only `@qorechain/pqc` imports and forged-proof rejection.
+- [x] Deterministic two-stage stolen-key replay with readable `[ASSERT]` lines.
+- [x] `POST /verify-safety` accepts only commitment, claim, attestation, and agent public key.
+- [x] Dashboard verification button visibly says `(simulated circuit, real commitment)`.
+- [x] README submission document and two-minute `DEMO.md` shot list.
+- [x] Validation: `npm run build`, offline attack replay, valid endpoint proof, and forged endpoint proof.
+- [x] Solidity `DosingVault` with 10U single-dose, 30U daily, ML-DSA-87 precompile, and agent-only veto pause.
+- [x] Ethers deployment script pinned to Diana EVM chain ID 9800.
+- [x] EVM pipeline adapter for accepted doses and veto pauses with explicit offline mock fallback.
+- [x] Dashboard EVM Smart-Account Rules panel with live max dose, daily limit, usage, and pause status.
+- [x] Solidity compilation, EVM status endpoint, dashboard asset parity, and regression replay validated.
+- [x] Professional interactive dashboard refresh: event filters, telemetry counters, budget meter, status/error states, and responsive operations-console layout.
+- [x] Submission README expanded with badges, four pillars, Mermaid architecture, replay output, real-versus-simulated table, testnet proof, AI usage notes, and MIT license.
