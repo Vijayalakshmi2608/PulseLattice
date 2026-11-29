@@ -26,19 +26,24 @@ export type EVMVaultStatus = {
   isPaused: boolean;
 };
 
-function configured(): boolean {
+function vaultConfigured(): boolean {
+  return Boolean(vaultAddress);
+}
+
+function transactionConfigured(): boolean {
   return Boolean(vaultAddress && mnemonic);
 }
 
-async function contract(): Promise<Contract> {
-  if (!vaultAddress || !mnemonic) throw new Error('EVM vault is not configured; set QORECHAIN_EVM_VAULT_ADDRESS and QORECHAIN_MNEMONIC.');
-  const account = await deriveEvmAccount(mnemonic) as { privateKey: Uint8Array };
+async function contract(readOnly = false): Promise<Contract> {
+  if (!vaultAddress) throw new Error('EVM vault is not configured; set QORECHAIN_EVM_VAULT_ADDRESS.');
   const provider = new JsonRpcProvider(rpcUrl, 9800);
+  if (readOnly || !mnemonic) return new Contract(vaultAddress, abi, provider);
+  const account = await deriveEvmAccount(mnemonic) as { privateKey: Uint8Array };
   return new Contract(vaultAddress, abi, new Wallet(hexlify(account.privateKey), provider));
 }
 
 export async function submitEVMCommand(units: number, signature: Uint8Array | string): Promise<{ mocked: boolean; txHash?: string }> {
-  if (!configured()) {
+  if (!transactionConfigured()) {
     console.log('[EVM-MOCK] administerDose skipped: vault is not configured');
     return { mocked: true };
   }
@@ -50,7 +55,7 @@ export async function submitEVMCommand(units: number, signature: Uint8Array | st
 }
 
 export async function triggerEVMVeto(): Promise<{ mocked: boolean; txHash?: string }> {
-  if (!configured()) {
+  if (!transactionConfigured()) {
     console.log('[EVM-MOCK] triggerAgentVeto skipped: vault is not configured');
     return { mocked: true };
   }
@@ -62,10 +67,10 @@ export async function triggerEVMVeto(): Promise<{ mocked: boolean; txHash?: stri
 }
 
 export async function getEVMVaultStatus(): Promise<EVMVaultStatus> {
-  const fallback: EVMVaultStatus = { configured: configured(), reachable: false, address: vaultAddress, maxSingleDose: 10, dailyLimit: 30, dosesToday: 0, isPaused: false };
-  if (!configured()) return fallback;
+  const fallback: EVMVaultStatus = { configured: vaultConfigured(), reachable: false, address: vaultAddress, maxSingleDose: 10, dailyLimit: 30, dosesToday: 0, isPaused: false };
+  if (!vaultConfigured()) return fallback;
   try {
-    const vault = await contract();
+    const vault = await contract(true);
     const [maxSingleDose, dailyLimit, dosesToday, isPaused] = await Promise.all([
       vault.maxSingleDose(), vault.dailyLimit(), vault.dosesToday(), vault.isPaused(),
     ]);

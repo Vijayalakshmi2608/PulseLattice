@@ -139,8 +139,10 @@ const server = createServer(async (req, res) => {
 
 const port = Number(process.env.PORT ?? 3000);
 server.listen(port, '0.0.0.0', () => console.log(`[SERVER] PulseLattice dashboard at http://localhost:${port}`));
-setTimeout(async () => {
-  await command({ patientId: 'SYNTH-001', units: 1, timestamp: 1732534195000, nonce: 100 }, 1, true);
-  await command({ patientId: 'SYNTH-001', units: 2, timestamp: 1732534200000, nonce: 101 });
-  await command({ patientId: 'SYNTH-001', units: 30, timestamp: 1732534205000, nonce: 102 });
-}, 500);
+if (process.env.ENABLE_STARTUP_DEMO === 'true') {
+  setTimeout(async () => {
+    await command({ patientId: 'SYNTH-001', units: 1, timestamp: 1732534195000, nonce: 100 }, 1, true);
+    await command({ patientId: 'SYNTH-001', units: 2, timestamp: 1732534200000, nonce: 101 });
+    await command({ patientId: 'SYNTH-001', units: 30, timestamp: 1732534205000, nonce: 102 });
+  }, 500);
+}

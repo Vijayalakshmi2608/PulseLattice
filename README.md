@@ -156,9 +156,10 @@ QORECHAIN_EVM_RPC=https://evm-testnet.qore.host
 QORECHAIN_EVM_VAULT_ADDRESS=0x7d858925A211286ce464861f9F1fb2E00F23ff2A
 QORECHAIN_AGENT_ADDRESS=0xbDC3238CC54fFaC31766BaddceDF35da946DdD61
 QORECHAIN_PATIENT_ID=SYNTH-001
+ENABLE_STARTUP_DEMO=false
 ```
 
-Only add the QoreChain mnemonic, clinician public key, clinician secret key, and recipient values when the live Cosmos command lane is intentionally enabled. Keep those values in Render secrets; never place them in Vercel variables or the repository. The deployed vault is preserved and must not be redeployed.
+The recommended first deployment is read-only for Diana: set the vault address, but leave the mnemonic and clinician signing secrets unset. The backend can then read the real vault rules without being able to broadcast a dose or veto transaction. Startup demonstrations are disabled by default; keep `ENABLE_STARTUP_DEMO=false` in production. Only add the QoreChain mnemonic, clinician public key, clinician secret key, and recipient values when the live command lane is intentionally enabled and a fresh authorization window has been explicitly approved. Keep those values in Render secrets; never place them in Vercel variables or the repository. The deployed vault is preserved and must not be redeployed.
 
 After Render provides its actual service URL, deploy the repository to Vercel with the default project root. Set the browser-safe build variable `VITE_API_BASE_URL` to that exact Render URL and redeploy the Vercel project. The frontend build generates `public/config.js` from this value; it never embeds wallet or signing credentials. Then replace `CORS_ORIGIN` in Render with the exact Vercel production origin and redeploy the backend.
 
