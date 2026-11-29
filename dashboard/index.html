@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081017">
+  <title>PulseLattice // Command Integrity Console</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> QORECHAIN DIANA · SECURITY OPERATIONS</div>
+        <h1>Pulse<span>Lattice</span></h1>
+        <p class="sub">Post-quantum command integrity for synthetic insulin delivery.</p>
+      </div>
+      <div class="header-actions">
+        <button id="chainStatus" class="status-pill offline" title="No real transaction yet"><span class="status-dot"></span><span>Offline · mock</span></button>
+        <button id="deployGuide" class="secondary-button">Deployment guide</button>
+        <button id="rekey" class="primary-button"><span>↻</span> Simulate re-key</button>
+      </div>
+    </header>
+
+    <section class="system-strip" aria-label="System overview">
+      <div class="system-item"><span class="system-label">Boundary</span><strong class="system-value good">ML-DSA-87</strong><span class="system-note">required</span></div>
+      <div class="system-item"><span class="system-label">Physiology</span><strong class="system-value good">70–180</strong><span class="system-note">mg/dL safe band</span></div>
+      <div class="system-item"><span class="system-label">EVM policy</span><strong id="policySummary" class="system-value">10U / 30U</strong><span class="system-note">single / daily</span></div>
+      <div class="system-item"><span class="system-label">Stream</span><strong id="streamState" class="system-value good">LIVE</strong><span id="lastUpdated" class="system-note">awaiting telemetry</span></div>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel stream-panel">
+        <div class="panel-head">
+          <div><span class="panel-kicker">01 / TELEMETRY</span><h2>Live command stream</h2></div>
+          <span id="eventCount" class="count-badge">0 events</span>
+        </div>
+        <div class="stream-toolbar" role="toolbar" aria-label="Filter command events">
+          <button class="filter-button active" data-filter="all">All</button>
+          <button class="filter-button" data-filter="accepted">Accepted</button>
+          <button class="filter-button" data-filter="veto">Veto</button>
+          <button class="filter-button" data-filter="rejected">Rejected</button>
+        </div>
+        <div id="events" class="event-list" aria-live="polite"><div class="empty-state">Waiting for command telemetry…</div></div>
+      </article>
+
+      <article class="panel glucose-panel">
+        <div class="panel-head">
+          <div><span class="panel-kicker">02 / PHYSIOLOGY</span><h2>Glucose twin</h2></div>
+          <span class="badge safe-badge">70–180 SAFE BAND</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="axis-label axis-top">180</div><div class="axis-label axis-bottom">70</div>
+          <svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Predicted glucose trajectory">
+            <rect x="0" y="30" width="600" height="210" class="band"/>
+            <line x1="0" x2="600" y1="30" y2="30" class="gridline"/>
+            <line x1="0" x2="600" y1="240" y2="240" class="gridline"/>
+            <line x1="0" x2="600" y1="135" y2="135" class="midline"/>
+            <polyline id="curve" points=""/>
+            <polyline id="vetoCurve" points=""/>
+          </svg>
+        </div>
+        <div id="trajectory" class="trajectory-readout">Awaiting trajectory…</div>
+        <div class="verification-row"><button id="verifyButton" class="verify-button" hidden>(simulated circuit, real commitment)</button><div id="verifyResult" class="verify-result" role="status"></div></div>
+      </article>
+
+      <article class="panel horizon-panel">
+        <div class="panel-head">
+          <div><span class="panel-kicker">03 / RESILIENCE</span><h2>Q-Day horizon</h2></div>
+          <span class="badge pqc-badge">ML-DSA-87</span>
+        </div>
+        <div class="horizon-number"><strong id="years">7</strong><span>years</span></div>
+        <div class="horizon-scale"><span>current key</span><span>24-year target</span></div>
+        <div class="meter"><span id="meter"></span></div>
+        <p class="panel-description">Estimated secure command integrity remaining under the active key material.</p>
+        <div class="horizon-callout"><span class="callout-icon">◆</span><span>Re-keying rotates the ML-KEM protection layer without interrupting the safety boundary.</span></div>
+      </article>
+
+      <article class="panel evm-panel">
+        <div class="panel-head">
+          <div><span class="panel-kicker">04 / ON-CHAIN POLICY</span><h2>EVM smart-account rules</h2></div>
+          <span id="evmStatus" class="badge offline-badge">OFFLINE</span>
+        </div>
+        <div class="rules-list">
+          <div class="rule"><span>Maximum single dose</span><strong><span id="maxDose">10</span><small>U</small></strong></div>
+          <div class="rule"><span>Daily spending limit</span><strong><span id="dailyLimit">30</span><small>U</small></strong></div>
+          <div class="rule"><span>Consumed today</span><strong><span id="dosesToday">0</span><small>U</small></strong></div>
+        </div>
+        <div class="budget-block"><div class="budget-label"><span>Daily budget used</span><span id="budgetPercent">0%</span></div><div class="budget-meter"><span id="budgetMeter"></span></div></div>
+        <div id="evmPauseStatus" class="evm-state active"><span class="state-indicator"></span><span>Active</span><span class="state-detail">agent may veto</span></div>
+        <div class="evm-footer"><span id="evmLastChecked">Not checked</span><button id="refreshEvm" class="text-button">Refresh status</button></div>
+      </article>
+    </section>
+
+    <footer class="footer"><span>PulseLattice / synthetic demonstrator</span><span>Commitment verifier · EVM spending guard · Diana testnet</span></footer>
+  </main>
+  <dialog id="deployDialog" class="deploy-dialog"><div class="dialog-head"><div><span class="panel-kicker">DEPLOYMENT RUNBOOK</span><h2>Put PulseLattice online</h2></div><button id="closeDeployGuide" class="close-button" aria-label="Close deployment guide">×</button></div><div class="deploy-tabs"><button class="deploy-tab active" data-deploy-tab="render">Render · complete app</button><button class="deploy-tab" data-deploy-tab="vercel">Vercel · frontend note</button></div><div id="renderGuide" class="deploy-content"><p>Render is the recommended complete deployment because the Node server owns SSE telemetry, EVM status reads, and command routes.</p><ol><li>Push this project to GitHub and create a new <strong>Blueprint</strong> from <code>render.yaml</code>.</li><li>In Render Environment, add the Diana secrets and the deployed vault address. Never commit <code>.env</code>.</li><li>Deploy. Render runs <code>npm ci &amp;&amp; npm run build</code>, then starts <code>npm run dev</code> on the managed <code>PORT</code>.</li></ol><div class="deploy-command"><code>npm run deploy:vault</code><span>run once locally after configuring the clinician key and agent address</span></div><a class="guide-link" href="https://render.com/docs/blueprint-spec" target="_blank" rel="noreferrer">Open Render Blueprint docs ↗</a></div><div id="vercelGuide" class="deploy-content" hidden><p>Vercel is suitable for a static read-only shell, but this current app uses a long-lived SSE stream and Node listener. For the complete interactive application, use Render.</p><ol><li>Deploy the API and SSE server on Render using the Blueprint tab.</li><li>If you later split the UI from the API, deploy the static dashboard to Vercel and set the API origin in the frontend configuration.</li><li>Do not put the mnemonic or clinician secret key in Vercel browser-visible variables.</li></ol><span class="guide-warning">Recommended today: Render for the complete app.</span><a class="guide-link" href="https://vercel.com/docs/deployments/overview" target="_blank" rel="noreferrer">Open Vercel deployment docs ↗</a></div></dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

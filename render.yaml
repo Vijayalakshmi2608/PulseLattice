@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: pulselattice
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm run dev
+    healthCheckPath: /
+    envVars:
+      - key: QORECHAIN_REST
+        sync: false
+      - key: QORECHAIN_MNEMONIC
+        sync: false
+      - key: QORECHAIN_RECIPIENT
+        sync: false
+      - key: QORECHAIN_EVM_RPC
+        value: https://evm-testnet.qore.host
+      - key: QORECHAIN_EVM_VAULT_ADDRESS
+        sync: false
+      - key: QORECHAIN_AGENT_ADDRESS
+        sync: false
+      - key: QORECHAIN_CLINICIAN_PUBKEY
+        sync: false
+      - key: QORECHAIN_CLINICIAN_SECRETKEY
+        sync: false
+      - key: QORECHAIN_PATIENT_ID
+        value: SYNTH-001

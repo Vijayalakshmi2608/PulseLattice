@@ -1,0 +1,28 @@
+{
+  "name": "pulselattice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PulseLattice Phase 1 + Phase 2 demo: post-quantum command integrity and physiological veto.",
+  "type": "module",
+  "scripts": {
+    "demo:boundary": "tsx scripts/demoBoundary.ts",
+    "demo:veto": "tsx scripts/demoVeto.ts",
+    "demo:horizon": "tsx scripts/demoHorizon.ts",
+    "demo:attack": "tsx src/attack/stolenKey.ts",
+    "deploy:vault": "node --env-file-if-exists=.env --import=tsx scripts/deployVault.ts",
+    "dev": "node --env-file-if-exists=.env --import=tsx src/server.ts",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@qorechain/evm": "^0.14.0",
+    "@qorechain/pqc": "^0.2.3",
+    "@qorechain/sdk": "^0.14.0",
+    "ethers": "^6.17.0",
+    "solc": "^0.8.39"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
